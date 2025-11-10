@@ -1,0 +1,37 @@
+name: CI
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build-haskell:
+    name: GHC ${{ matrix.ghc-version }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel]
+        ghc-version: ["9.10", "9.12", "9.14"]
+    env:
+      LC_ALL: C.UTF-8
+      LANG: C.UTF-8
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up GHC ${{ matrix.ghc-version }}
+        uses: haskell-actions/setup@v2
+        id: setup
+        with:
+          ghc-version: ${{ matrix.ghc-version }}
+          cabal-version: "latest"
+          cabal-update: true
+
+      - name: build brew
+        run: |
+          brew install --build-from-source bsc
+
+      - name: build cabal
+        run: |
+          cabal install copilot-bluespec
+
